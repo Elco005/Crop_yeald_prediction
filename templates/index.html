@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Yield Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e40af;
+            --primary-light: #3b82f6;
+            --primary-dark: #1e3a8a;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            color: var(--gray-700);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--primary);
+            padding: 16px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-title {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .navbar-subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            margin-left: 16px;
+            padding-left: 16px;
+            border-left: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            margin-bottom: 12px;
+            letter-spacing: -0.025em;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            color: var(--gray-600);
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+
+        .breadcrumb {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            margin-top: 12px;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 28px;
+            background: var(--primary-light);
+            border-radius: 2px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+        }
+
+        .field-row {
+            display: grid;
+            gap: 10px;
+        }
+
+        .field-row label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .field-row label .unit {
+            font-weight: 400;
+            color: var(--gray-500);
+            font-size: 0.85rem;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 10px;
+            background: var(--gray-50);
+            color: var(--gray-900);
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input::placeholder,
+        select {
+            color: var(--gray-500);
+        }
+
+        input:hover,
+        select:hover {
+            border-color: var(--gray-300);
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .field-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            margin-top: 6px;
+        }
+
+        .field-meta .range {
+            background: var(--gray-100);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .btn {
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 64, 175, 0.35);
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-800);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+        }
+
+        .btn-download {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+            background: #059669;
+        }
+
+        .result-section {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+            border-left: 5px solid var(--primary-light);
+        }
+
+        .result-section.error {
+            border-left-color: var(--danger);
+        }
+
+        .result-heading {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.95rem;
+            color: var(--gray-600);
+        }
+
+        .result-text {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 16px 0;
+        }
+
+        .result-section.error .result-text {
+            background: linear-gradient(135deg, var(--danger) 0%, #ff6b6b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .next-action {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: var(--gray-50);
+            border-radius: 10px;
+            color: var(--gray-700);
+            border-left: 4px solid var(--primary-light);
+        }
+
+        .report-section {
+            margin-top: 32px;
+        }
+
+        .report-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .report-list li {
+            padding: 12px 0;
+            padding-left: 24px;
+            position: relative;
+            color: var(--gray-700);
+            line-height: 1.8;
+        }
+
+        .report-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .recommendation-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fcd34d 100%);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 20px 0;
+            border-left: 4px solid var(--warning);
+            color: var(--gray-800);
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .graph-container {
+            margin: 28px 0;
+        }
+
+        .graph-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .graph-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--gray-200);
+        }
+
+        .footer-section {
+            background: var(--gray-50);
+            padding: 24px;
+            border-radius: 12px;
+            margin-top: 32px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .footer-note {
+            color: var(--gray-600);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 24px 16px;
+            }
+
+            .form-section {
+                padding: 24px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .graph-row {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .navbar-subtitle {
+                display: none;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-content">
+            <div style="display: flex; align-items: center;">
+                <span class="navbar-title">🌾 Crop Analytics</span>
+                <span class="navbar-subtitle">ML-Powered Yield Prediction</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <section class="page-header">
+            <h1 class="page-title">Predict Crop Yield</h1>
+            <p class="page-subtitle">Enter your field parameters to get an accurate yield prediction based on our trained agricultural model.</p>
+            <p class="breadcrumb">Agricultural Modeling System v1.0</p>
+        </section>
+
+        <form class="form-section" action="/predict" method="post">
+            <h2 class="section-title">Field Parameters</h2>
+            <div class="form-grid">
+                {% for col in columns %}
+                    <div class="field-row">
+                        <label for="{{ col }}">
+                            {{ col }}
+                            {% if units[col] %}<span class="unit">({{ units[col] }})</span>{% endif %}
+                        </label>
+                        {% if col in categories %}
+                            <select name="{{ col }}" id="{{ col }}" required>
+                                <option value="" disabled selected>Select {{ col }}</option>
+                                {% for option, code in categories[col].items() %}
+                                    <option value="{{ code }}">{{ option.capitalize() }}</option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <input
+                                type="number"
+                                step="any"
+                                name="{{ col }}"
+                                id="{{ col }}"
+                                placeholder="Enter {{ col }}"
+                                min="{{ ranges[col][0] }}"
+                                max="{{ ranges[col][1] }}"
+                                required
+                            />
+                            <div class="field-meta">
+                                <span class="range">Range: {{ ranges[col][0] }} - {{ ranges[col][1] }}{% if units[col] %} {{ units[col] }}{% endif %}</span>
+                                <span>Trained range</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span>📊</span> Generate Prediction
+                </button>
+            </div>
+        </form>
+
+        {% if prediction_text %}
+            <section class="result-section {% if 'Error' in prediction_text %}error{% endif %}">
+                <p class="result-heading">🎯 Prediction Result</p>
+                <p class="result-text">{{ prediction_text }}</p>
+                {% if next_action %}
+                    <div class="next-action">
+                        <strong>Next Steps:</strong> {{ next_action }}
+                    </div>
+                {% endif %}
+            </section>
+
+            {% if graph_yield or graph_params %}
+                <div class="graph-container">
+                    <div class="graph-row">
+                        {% if graph_yield %}
+                            <div class="graph-card">
+                                {{ graph_yield|safe }}
+                            </div>
+                        {% endif %}
+                        {% if graph_params %}
+                            <div class="graph-card">
+                                {{ graph_params|safe }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        {% if report_lines %}
+            <section class="result-section report-section">
+                <p class="result-heading">📋 Detailed Analysis Report</p>
+
+                <ul class="report-list">
+                    {% for line in report_lines %}
+                        <li>{{ line }}</li>
+                    {% endfor %}
+                </ul>
+
+                {% if report_recommendation %}
+                    <div class="recommendation-box">
+                        <strong>💡 Recommendation:</strong> {{ report_recommendation }}
+                    </div>
+                {% endif %}
+
+                <div class="action-buttons">
+                    <a href="/download-report" class="btn btn-download">
+                        <span>⬇️</span> Download Report
+                    </a>
+                    <button type="button" class="btn btn-secondary" onclick="document.querySelector('form').scrollIntoView({behavior: 'smooth'})">
+                        <span>↻</span> New Prediction
+                    </button>
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="footer-section">
+            <p class="footer-note">
+                <strong>📌 Important Note:</strong> This prediction system uses machine learning trained on a specific dataset with predefined ranges. All input values are validated against the training distribution to ensure reliable estimates. Results are most accurate when using values within the suggested ranges. For values outside these ranges, results may be less reliable.
+            </p>
+        </section>
+    </div>
+</body>
+</html>
+
